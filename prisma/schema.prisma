@@ -54,9 +54,14 @@ model User {
 model Settings {
   id                Int      @id @default(1)
   companyName       String   @default("OMG")
+  companyRegNo      String?  // SSM company registration no. e.g. 201901046471
   companyAddress    String?
   companyPhone      String?
+  companyFax        String?
   companyEmail      String?
+  bankName          String?  // e.g. Public Bank Berhad
+  bankAccount       String?  // e.g. 3217016529
+  invoiceFooterNote String?  // printed at the bottom of every invoice
   sstRegistered     Boolean  @default(false)
   defaultSstRate    Decimal  @default(0) @db.Decimal(5, 2) // percentage e.g. 5.00 or 10.00
   invoicePrefix     String   @default("OMG-INV-")

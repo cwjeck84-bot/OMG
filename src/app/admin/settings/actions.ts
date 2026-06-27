@@ -13,9 +13,14 @@ export async function updateSettings(_prev: ActionResult, formData: FormData): P
 
   const data = {
     companyName: d.companyName,
+    companyRegNo: d.companyRegNo || null,
     companyAddress: d.companyAddress || null,
     companyPhone: d.companyPhone || null,
+    companyFax: d.companyFax || null,
     companyEmail: d.companyEmail || null,
+    bankName: d.bankName || null,
+    bankAccount: d.bankAccount || null,
+    invoiceFooterNote: d.invoiceFooterNote || null,
     sstRegistered: d.sstRegistered,
     defaultSstRate: d.defaultSstRate,
     defaultPaymentTermsDays: d.defaultPaymentTermsDays,

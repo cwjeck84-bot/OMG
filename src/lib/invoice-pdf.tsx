@@ -1,98 +1,106 @@
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 
 const palette = {
   ink: "#1a1a1f",
-  inkDim: "#555560",
-  inkMuted: "#888894",
-  gold: "#a8841e",
-  goldDeep: "#7a5e15",
-  line: "#dfd9c8",
-  panel: "#f7f4eb",
+  inkDim: "#444450",
+  inkMuted: "#777784",
+  line: "#9a9a9a",
+  lineLight: "#cccccc",
+  panel: "#f2f2f2",
 };
 
 const styles = StyleSheet.create({
   page: {
-    padding: 36,
-    fontSize: 10,
+    paddingHorizontal: 32,
+    paddingVertical: 28,
+    fontSize: 9,
     color: palette.ink,
     fontFamily: "Helvetica",
   },
-  header: {
+
+  // ── Company header ───────────────────────────────────────
+  logo: { width: 56, height: 56, objectFit: "contain", marginRight: 10 },
+  companyName: { fontSize: 15, fontFamily: "Helvetica-Bold", color: palette.ink },
+  companyReg: { fontSize: 8, color: palette.inkDim, marginLeft: 6 },
+  companyLine: { fontSize: 8.5, color: palette.inkDim, marginTop: 3 },
+
+  docTitle: { fontSize: 16, fontFamily: "Helvetica-Bold", letterSpacing: 1, color: palette.ink },
+
+  rule: { borderBottomWidth: 1, borderBottomColor: palette.ink, marginVertical: 10 },
+  ruleThin: { borderBottomWidth: 0.5, borderBottomColor: palette.lineLight, marginVertical: 6 },
+
+  // ── Meta two-column block ────────────────────────────────
+  metaWrap: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
+  metaCol: { width: "48%" },
+  metaRow: { flexDirection: "row", marginBottom: 2.5 },
+  metaLabel: { width: 70, fontSize: 8.5, color: palette.inkMuted },
+  metaValue: { flex: 1, fontSize: 8.5, color: palette.ink },
+  metaStrong: { flex: 1, fontSize: 9.5, color: palette.ink, fontFamily: "Helvetica-Bold" },
+
+  // ── Items table ──────────────────────────────────────────
+  table: { borderWidth: 0.5, borderColor: palette.line, marginTop: 4 },
+  thead: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 28,
-    paddingBottom: 18,
-    borderBottomWidth: 1,
-    borderBottomColor: palette.line,
-  },
-  brand: {
-    fontSize: 24,
-    fontFamily: "Times-Roman",
-    letterSpacing: 4,
-    color: palette.goldDeep,
-    fontWeight: 700,
-  },
-  brandSub: { fontSize: 8, letterSpacing: 3, marginTop: 2, color: palette.inkMuted },
-  invoiceMeta: { fontSize: 9, textAlign: "right" },
-  invoiceMetaLabel: { color: palette.inkMuted, fontSize: 7, letterSpacing: 1.5, textTransform: "uppercase" },
-  invoiceMetaValue: { fontSize: 11, marginTop: 2, marginBottom: 8, color: palette.ink, fontFamily: "Courier" },
-  twoCol: { flexDirection: "row", gap: 24, marginBottom: 24 },
-  col: { flex: 1 },
-  sectionLabel: {
-    fontSize: 7,
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    color: palette.gold,
-    marginBottom: 6,
-  },
-  sectionBody: { fontSize: 10, color: palette.inkDim, lineHeight: 1.4 },
-  sectionStrong: { fontSize: 11, color: palette.ink, marginBottom: 2 },
-  table: { borderWidth: 1, borderColor: palette.line, marginBottom: 16 },
-  thead: { flexDirection: "row", backgroundColor: palette.panel, borderBottomWidth: 1, borderColor: palette.line },
-  th: { padding: 8, fontSize: 8, textTransform: "uppercase", letterSpacing: 1.2, color: palette.inkMuted },
-  tr: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: palette.line },
-  td: { padding: 8, fontSize: 9, color: palette.ink },
-  totals: { marginLeft: "auto", width: 240, marginTop: 4 },
-  totalRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 5,
+    backgroundColor: palette.panel,
     borderBottomWidth: 0.5,
     borderColor: palette.line,
   },
-  totalRowLast: {
+  th: { paddingVertical: 5, paddingHorizontal: 5, fontSize: 7.5, fontFamily: "Helvetica-Bold", color: palette.inkDim, textTransform: "uppercase" },
+  tr: { flexDirection: "row", borderBottomWidth: 0.5, borderColor: palette.lineLight },
+  td: { paddingVertical: 4, paddingHorizontal: 5, fontSize: 8.5, color: palette.ink },
+
+  // column widths (flex)
+  cNo: { width: 24, textAlign: "left" },
+  cCode: { flex: 2.4 },
+  cDesc: { flex: 4.2 },
+  cQty: { flex: 1.1, textAlign: "right" },
+  cUnit: { flex: 1.5, textAlign: "right" },
+  cSst: { flex: 1.2, textAlign: "right" },
+  cAmt: { flex: 1.6, textAlign: "right" },
+
+  // ── Totals ───────────────────────────────────────────────
+  totalsWrap: { flexDirection: "row", justifyContent: "flex-end", marginTop: 8 },
+  totals: { width: 230 },
+  totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
+  totalRowNet: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 8,
-    marginTop: 4,
+    paddingVertical: 6,
+    marginTop: 3,
     borderTopWidth: 1,
-    borderColor: palette.gold,
+    borderColor: palette.ink,
   },
   totalLabel: { fontSize: 9, color: palette.inkDim },
-  totalValue: { fontSize: 10, color: palette.ink, fontFamily: "Courier" },
-  totalValueBig: { fontSize: 13, color: palette.ink, fontFamily: "Courier", fontWeight: 700 },
-  footer: {
-    marginTop: 32,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderColor: palette.line,
-    fontSize: 8,
-    color: palette.inkMuted,
-    textAlign: "center",
-  },
+  totalValue: { fontSize: 9, color: palette.ink },
+  totalLabelBig: { fontSize: 10, fontFamily: "Helvetica-Bold", color: palette.ink },
+  totalValueBig: { fontSize: 11, fontFamily: "Helvetica-Bold", color: palette.ink },
+
+  // ── Footer ───────────────────────────────────────────────
+  footerNote: { fontSize: 8, color: palette.inkDim, marginTop: 3 },
+  footerStrong: { fontSize: 8.5, color: palette.ink, fontFamily: "Helvetica-Bold", marginTop: 3 },
+
+  signWrap: { flexDirection: "row", justifyContent: "space-between", marginTop: 40 },
+  signBox: { width: "30%" },
+  signLine: { borderTopWidth: 0.5, borderColor: palette.ink, paddingTop: 4 },
+  signLabel: { fontSize: 7.5, color: palette.inkMuted, textTransform: "uppercase", letterSpacing: 0.5 },
+  issuedBy: { fontSize: 8.5, color: palette.ink, textAlign: "right", marginTop: 16 },
 });
 
 export interface InvoicePdfProps {
+  /** Company logo as a data URI (e.g. "data:image/png;base64,…"). */
+  logo?: string | null;
   invoice: {
     number: string;
     issueDate: Date;
     dueDate: Date;
+    terms?: string | null;
+    salesman?: string | null;
     subtotal: number;
     taxTotal: number;
     total: number;
     notes?: string | null;
     items: Array<{
+      stockCode?: string | null;
       description: string;
       quantity: number;
       unitPrice: number;
@@ -110,107 +118,197 @@ export interface InvoicePdfProps {
   };
   company: {
     name: string;
+    regNo?: string | null;
     address?: string | null;
     phone?: string | null;
+    fax?: string | null;
     email?: string | null;
+    bankName?: string | null;
+    bankAccount?: string | null;
+    footerNote?: string | null;
     sstRegistered: boolean;
   };
 }
 
-const fmt = (n: number) => `RM ${n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = (n: number) =>
+  n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = (d: Date) => {
   const date = new Date(d);
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   return `${day}/${month}/${date.getFullYear()}`;
 };
+// Malaysian cash rounding: round the net payable to the nearest 5 sen.
+const roundTo5sen = (n: number) => Math.round(n * 20) / 20;
 
-export function InvoicePdfDoc({ invoice, customer, company }: InvoicePdfProps) {
+export function InvoicePdfDoc({ logo, invoice, customer, company }: InvoicePdfProps) {
+  const sst = company.sstRegistered;
+  const netTotal = roundTo5sen(invoice.total);
+  const rounding = netTotal - invoice.total;
+  const bankAcc = [company.bankName, company.bankAccount].filter(Boolean).join(" ");
+
   return (
     <Document title={`Invoice ${invoice.number}`}>
       <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.brand}>OMG</Text>
-            <Text style={styles.brandSub}>SPARE PARTS · TAX INVOICE</Text>
-            <View style={{ marginTop: 12 }}>
-              <Text style={styles.sectionStrong}>{company.name}</Text>
-              {company.address && <Text style={styles.sectionBody}>{company.address}</Text>}
-              {company.phone && <Text style={styles.sectionBody}>Tel: {company.phone}</Text>}
-              {company.email && <Text style={styles.sectionBody}>{company.email}</Text>}
+        {/* ── Company header ─────────────────────────────── */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <View style={{ flex: 1, flexDirection: "row", alignItems: "flex-start" }}>
+            {logo ? <Image src={logo} style={styles.logo} /> : null}
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: "row", alignItems: "baseline" }}>
+                <Text style={styles.companyName}>{company.name}</Text>
+                {company.regNo ? <Text style={styles.companyReg}>{company.regNo}</Text> : null}
+              </View>
+              {company.address ? <Text style={styles.companyLine}>{company.address}</Text> : null}
+              <Text style={styles.companyLine}>
+                {company.phone ? `Tel: ${company.phone}` : ""}
+                {company.fax ? `   Fax: ${company.fax}` : company.phone ? "   Fax: -" : ""}
+              </Text>
             </View>
           </View>
-          <View style={styles.invoiceMeta}>
-            <Text style={styles.invoiceMetaLabel}>Invoice #</Text>
-            <Text style={styles.invoiceMetaValue}>{invoice.number}</Text>
-            <Text style={styles.invoiceMetaLabel}>Issued</Text>
-            <Text style={styles.invoiceMetaValue}>{fmtDate(invoice.issueDate)}</Text>
-            <Text style={styles.invoiceMetaLabel}>Due</Text>
-            <Text style={styles.invoiceMetaValue}>{fmtDate(invoice.dueDate)}</Text>
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={styles.docTitle}>{sst ? "TAX INVOICE" : "INVOICE"}</Text>
           </View>
         </View>
 
-        <View style={styles.twoCol}>
-          <View style={styles.col}>
-            <Text style={styles.sectionLabel}>Bill to</Text>
-            <Text style={styles.sectionStrong}>{customer.name}</Text>
-            <Text style={styles.sectionBody}>{customer.code}</Text>
-            {customer.contactName && <Text style={styles.sectionBody}>{customer.contactName}</Text>}
-            {customer.address && <Text style={styles.sectionBody}>{customer.address}</Text>}
-            {customer.phone && <Text style={styles.sectionBody}>{customer.phone}</Text>}
+        <View style={styles.rule} />
+
+        {/* ── Bill-to + invoice meta ─────────────────────── */}
+        <View style={styles.metaWrap}>
+          <View style={styles.metaCol}>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>A/C No.</Text>
+              <Text style={styles.metaValue}>{customer.code}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Billing To</Text>
+              <Text style={styles.metaStrong}>{customer.name}</Text>
+            </View>
+            {customer.address ? (
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}> </Text>
+                <Text style={styles.metaValue}>{customer.address}</Text>
+              </View>
+            ) : null}
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Tel</Text>
+              <Text style={styles.metaValue}>{customer.phone ?? "-"}</Text>
+            </View>
+          </View>
+
+          <View style={styles.metaCol}>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Invoice No.</Text>
+              <Text style={styles.metaStrong}>{invoice.number}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Date</Text>
+              <Text style={styles.metaValue}>{fmtDate(invoice.issueDate)}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Terms</Text>
+              <Text style={styles.metaValue}>{invoice.terms || "C.O.D."}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Due Date</Text>
+              <Text style={styles.metaValue}>{fmtDate(invoice.dueDate)}</Text>
+            </View>
+            {invoice.salesman ? (
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Salesman</Text>
+                <Text style={styles.metaValue}>{invoice.salesman}</Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
+        {/* ── Items table ────────────────────────────────── */}
         <View style={styles.table}>
           <View style={styles.thead}>
-            <Text style={[styles.th, { flex: 4 }]}>Description</Text>
-            <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>Qty</Text>
-            <Text style={[styles.th, { flex: 1.5, textAlign: "right" }]}>Unit</Text>
-            <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>SST</Text>
-            <Text style={[styles.th, { flex: 1.5, textAlign: "right" }]}>Total</Text>
+            <Text style={[styles.th, styles.cNo]}>No</Text>
+            <Text style={[styles.th, styles.cCode]}>Stock Code</Text>
+            <Text style={[styles.th, styles.cDesc]}>Description</Text>
+            <Text style={[styles.th, styles.cQty]}>Qty</Text>
+            <Text style={[styles.th, styles.cUnit]}>Unit Price</Text>
+            {sst ? <Text style={[styles.th, styles.cSst]}>SST</Text> : null}
+            <Text style={[styles.th, styles.cAmt]}>Amount</Text>
           </View>
           {invoice.items.map((it, i) => (
-            <View key={i} style={styles.tr}>
-              <Text style={[styles.td, { flex: 4 }]}>{it.description}</Text>
-              <Text style={[styles.td, { flex: 1, textAlign: "right" }]}>{it.quantity}</Text>
-              <Text style={[styles.td, { flex: 1.5, textAlign: "right" }]}>{fmt(it.unitPrice)}</Text>
-              <Text style={[styles.td, { flex: 1, textAlign: "right" }]}>{it.sstRate.toFixed(2)}%</Text>
-              <Text style={[styles.td, { flex: 1.5, textAlign: "right" }]}>{fmt(it.lineTotal)}</Text>
+            <View key={i} style={styles.tr} wrap={false}>
+              <Text style={[styles.td, styles.cNo]}>{i + 1}</Text>
+              <Text style={[styles.td, styles.cCode]}>{it.stockCode || "*"}</Text>
+              <Text style={[styles.td, styles.cDesc]}>{it.description}</Text>
+              <Text style={[styles.td, styles.cQty]}>{it.quantity}</Text>
+              <Text style={[styles.td, styles.cUnit]}>{fmt(it.unitPrice)}</Text>
+              {sst ? <Text style={[styles.td, styles.cSst]}>{it.sstRate.toFixed(0)}%</Text> : null}
+              <Text style={[styles.td, styles.cAmt]}>{fmt(it.lineTotal)}</Text>
             </View>
           ))}
         </View>
 
-        <View style={styles.totals}>
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Subtotal</Text>
-            <Text style={styles.totalValue}>{fmt(invoice.subtotal)}</Text>
-          </View>
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>SST</Text>
-            <Text style={styles.totalValue}>{fmt(invoice.taxTotal)}</Text>
-          </View>
-          <View style={styles.totalRowLast}>
-            <Text style={[styles.totalLabel, { fontSize: 11 }]}>Total due</Text>
-            <Text style={styles.totalValueBig}>{fmt(invoice.total)}</Text>
+        {/* ── Totals ─────────────────────────────────────── */}
+        <View style={styles.totalsWrap}>
+          <View style={styles.totals}>
+            {sst ? (
+              <>
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>Subtotal</Text>
+                  <Text style={styles.totalValue}>MYR {fmt(invoice.subtotal)}</Text>
+                </View>
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>SST</Text>
+                  <Text style={styles.totalValue}>MYR {fmt(invoice.taxTotal)}</Text>
+                </View>
+              </>
+            ) : null}
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabelBig}>Total</Text>
+              <Text style={styles.totalValueBig}>MYR {fmt(invoice.total)}</Text>
+            </View>
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Rounding Adj.</Text>
+              <Text style={styles.totalValue}>{fmt(rounding)}</Text>
+            </View>
+            <View style={styles.totalRowNet}>
+              <Text style={styles.totalLabelBig}>Net Total</Text>
+              <Text style={styles.totalValueBig}>MYR {fmt(netTotal)}</Text>
+            </View>
           </View>
         </View>
 
-        {!company.sstRegistered && (
-          <Text style={[styles.sectionBody, { marginTop: 18, fontSize: 8 }]}>
-            * OMG is not currently SST-registered. Sales tax is not charged on this invoice.
+        {/* ── Footer notes ───────────────────────────────── */}
+        <View style={{ marginTop: 14 }}>
+          {company.footerNote ? <Text style={styles.footerNote}>{company.footerNote}</Text> : null}
+          <Text style={styles.footerNote}>
+            All cheques should be crossed and made payable to {company.name}
           </Text>
-        )}
+          {bankAcc ? <Text style={styles.footerStrong}>BANK ACC : {bankAcc}</Text> : null}
+          {!sst ? (
+            <Text style={[styles.footerNote, { marginTop: 6 }]}>
+              {company.name} is not currently SST-registered. Sales tax is not charged on this invoice.
+            </Text>
+          ) : null}
+          {invoice.notes ? <Text style={[styles.footerNote, { marginTop: 6 }]}>{invoice.notes}</Text> : null}
+        </View>
 
-        {invoice.notes && (
-          <View style={{ marginTop: 18 }}>
-            <Text style={styles.sectionLabel}>Notes</Text>
-            <Text style={styles.sectionBody}>{invoice.notes}</Text>
+        {/* ── Sign-off ───────────────────────────────────── */}
+        <View style={styles.signWrap}>
+          <View style={styles.signBox}>
+            <View style={styles.signLine}>
+              <Text style={styles.signLabel}>Checked By</Text>
+            </View>
           </View>
-        )}
-
-        <Text style={styles.footer}>
-          Thank you for your business. Please remit payment by the due date to avoid service interruption.
-        </Text>
+          <View style={styles.signBox}>
+            <View style={styles.signLine}>
+              <Text style={styles.signLabel}>Deliver By</Text>
+            </View>
+          </View>
+          <View style={styles.signBox}>
+            <View style={styles.signLine}>
+              <Text style={styles.signLabel}>Received By</Text>
+            </View>
+          </View>
+        </View>
       </Page>
     </Document>
   );

@@ -4,6 +4,12 @@ import { signIn, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+const QUICK_LOGINS = [
+  { label: "Admin", email: "admin@omg.local", password: "ChangeMe!2026" },
+  { label: "Customer", email: "customer@omg.local", password: "CustTest!2026" },
+  { label: "Delivery", email: "delivery@omg.local", password: "DelTest!2026" },
+] as const;
+
 function dashboardForRole(role: string | undefined): string {
   switch (role) {
     case "ADMIN":
@@ -29,21 +35,19 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [quickLoading, setQuickLoading] = useState<string | null>(null);
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function doLogin(loginEmail: string, loginPassword: string) {
     setError(null);
-    setSubmitting(true);
 
     const res = await signIn("credentials", {
-      email,
-      password,
+      email: loginEmail,
+      password: loginPassword,
       redirect: false,
     });
     if (!res || res.error) {
-      setSubmitting(false);
       setError("Invalid email or password.");
-      return;
+      return false;
     }
 
     const session = await getSession();
@@ -55,9 +59,22 @@ export function LoginForm() {
       target = explicitCallback;
     }
 
-    setSubmitting(false);
     router.push(target);
     router.refresh();
+    return true;
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    await doLogin(email, password);
+    setSubmitting(false);
+  }
+
+  async function onQuickLogin(quick: (typeof QUICK_LOGINS)[number]) {
+    setQuickLoading(quick.label);
+    await doLogin(quick.email, quick.password);
+    setQuickLoading(null);
   }
 
   return (
@@ -106,6 +123,27 @@ export function LoginForm() {
       >
         {submitting ? "Signing in…" : "Sign in"}
       </button>
+
+      <div className="pt-2">
+        <div className="mb-3 flex items-center gap-3">
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-[10px] uppercase tracking-[0.3em] text-ink-muted">Quick login</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {QUICK_LOGINS.map((quick) => (
+            <button
+              key={quick.label}
+              type="button"
+              disabled={submitting || quickLoading !== null}
+              onClick={() => onQuickLogin(quick)}
+              className="rounded-sm border border-line bg-bg0/60 px-3 py-2.5 text-xs uppercase tracking-wider text-ink transition-colors hover:border-gold hover:text-gold-bright disabled:opacity-60"
+            >
+              {quickLoading === quick.label ? "…" : quick.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </form>
   );
 }

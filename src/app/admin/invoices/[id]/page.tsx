@@ -7,7 +7,9 @@ import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatMoney } from "@/lib/format";
-import { Download } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
+import { AddLineForm } from "./add-line-form";
+import { deleteInvoiceItem } from "./actions";
 
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,6 +29,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const outstanding = total - paid;
   const today = new Date();
   const isOverdue = (invoice.status === "UNPAID" || invoice.status === "PARTIAL") && invoice.dueDate < today;
+  // Lines can be edited only while the invoice is unpaid with nothing collected.
+  const editable = invoice.status !== "PAID" && invoice.status !== "VOID" && paid === 0;
 
   return (
     <>
@@ -37,12 +41,12 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         description={`${invoice.customer.name} · ${invoice.customer.code}`}
         actions={
           <>
-            <a href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer">
+            <Link href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer" prefetch={false}>
               <Button variant="outline">
                 <Download className="h-4 w-4" />
                 Download PDF
               </Button>
-            </a>
+            </Link>
             {outstanding > 0 && (
               <Link href={`/admin/payments/new?invoiceId=${invoice.id}`}>
                 <Button>Record payment</Button>
@@ -66,21 +70,52 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                   <TH className="text-right">Unit</TH>
                   <TH className="text-right">SST</TH>
                   <TH className="text-right">Line total</TH>
+                  {editable && <TH className="text-right">{""}</TH>}
                 </TR>
               </THead>
               <TBody>
                 {invoice.items.map((it) => (
                   <TR key={it.id}>
-                    <TD className="text-platinum">{it.description}</TD>
+                    <TD className="text-platinum">
+                      {it.description}
+                      {!it.partId && (
+                        <span className="ml-2 rounded-sm border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-ink-muted">
+                          Manual
+                        </span>
+                      )}
+                    </TD>
                     <TD className="text-right">{it.quantity}</TD>
                     <TD className="text-right text-ink-dim">{formatMoney(Number(it.unitPrice))}</TD>
                     <TD className="text-right text-ink-dim">{Number(it.sstRate).toFixed(2)}%</TD>
                     <TD className="text-right text-platinum">{formatMoney(Number(it.lineTotal))}</TD>
+                    {editable && (
+                      <TD className="text-right">
+                        <form action={deleteInvoiceItem}>
+                          <input type="hidden" name="invoiceId" value={invoice.id} />
+                          <input type="hidden" name="itemId" value={it.id} />
+                          <button
+                            type="submit"
+                            aria-label="Remove line"
+                            className="text-ink-muted transition-colors hover:text-red-300"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </form>
+                      </TD>
+                    )}
                   </TR>
                 ))}
               </TBody>
             </Table>
           </CardContent>
+          {editable && (
+            <div className="border-t border-line/60">
+              <div className="px-6 pt-4 text-[10px] uppercase tracking-[0.2em] text-gold">
+                Add labour or other charge
+              </div>
+              <AddLineForm invoiceId={invoice.id} />
+            </div>
+          )}
         </Card>
 
         <div className="space-y-6">

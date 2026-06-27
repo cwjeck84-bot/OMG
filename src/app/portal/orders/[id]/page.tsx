@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
+import { Download } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PageHeader, Crumbs } from "@/components/ui/page-header";
@@ -128,6 +130,16 @@ export default async function OrderDetailPage({
                   <div className="uppercase tracking-wider text-ink-muted">Invoice</div>
                   <div className="text-ink-dim">{order.invoice.number} · {order.invoice.status}</div>
                   <div className="text-xs text-ink-muted">Due {formatDate(order.invoice.dueDate)}</div>
+                  <Link
+                    href={`/api/invoices/${order.invoice.id}/pdf`}
+                    target="_blank"
+                    rel="noreferrer"
+                    prefetch={false}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-gold transition-colors hover:text-gold-bright"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download PDF
+                  </Link>
                 </div>
               )}
             </div>

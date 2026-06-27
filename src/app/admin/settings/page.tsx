@@ -15,9 +15,14 @@ export default async function SettingsPage() {
       <SettingsForm
         initial={{
           companyName: settings?.companyName ?? "OMG",
+          companyRegNo: settings?.companyRegNo ?? "",
           companyAddress: settings?.companyAddress ?? "",
           companyPhone: settings?.companyPhone ?? "",
+          companyFax: settings?.companyFax ?? "",
           companyEmail: settings?.companyEmail ?? "",
+          bankName: settings?.bankName ?? "",
+          bankAccount: settings?.bankAccount ?? "",
+          invoiceFooterNote: settings?.invoiceFooterNote ?? "",
           sstRegistered: settings?.sstRegistered ?? false,
           defaultSstRate: settings ? Number(settings.defaultSstRate) : 0,
           defaultPaymentTermsDays: settings?.defaultPaymentTermsDays ?? 30,

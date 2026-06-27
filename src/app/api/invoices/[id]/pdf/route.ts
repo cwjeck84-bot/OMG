@@ -4,6 +4,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { InvoicePdfDoc } from "@/lib/invoice-pdf";
+import { getLogoDataUri } from "@/lib/brand";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -12,7 +13,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const invoice = await prisma.invoice.findUnique({
     where: { id },
-    include: { customer: true, items: true },
+    include: {
+      customer: true,
+      items: { include: { part: { select: { partNumber: true, sku: true } } } },
+    },
   });
   if (!invoice) return new NextResponse("Not found", { status: 404 });
 
@@ -26,17 +30,24 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const settings = await prisma.settings.findUnique({ where: { id: 1 } });
 
+  // Payment terms label: 0 days → C.O.D., otherwise NET n DAYS.
+  const termDays = invoice.customer.paymentTermsDays;
+  const terms = termDays <= 0 ? "C.O.D." : `NET ${termDays} DAYS`;
+
   const buffer = await renderToBuffer(
     InvoicePdfDoc({
+      logo: getLogoDataUri(),
       invoice: {
         number: invoice.number,
         issueDate: invoice.issueDate,
         dueDate: invoice.dueDate,
+        terms,
         subtotal: Number(invoice.subtotal),
         taxTotal: Number(invoice.taxTotal),
         total: Number(invoice.total),
         notes: invoice.notes,
         items: invoice.items.map((it) => ({
+          stockCode: it.part?.partNumber ?? it.part?.sku ?? null,
           description: it.description,
           quantity: it.quantity,
           unitPrice: Number(it.unitPrice),
@@ -54,9 +65,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       },
       company: {
         name: settings?.companyName ?? "OMG",
+        regNo: settings?.companyRegNo ?? null,
         address: settings?.companyAddress ?? null,
         phone: settings?.companyPhone ?? null,
+        fax: settings?.companyFax ?? null,
         email: settings?.companyEmail ?? null,
+        bankName: settings?.bankName ?? null,
+        bankAccount: settings?.bankAccount ?? null,
+        footerNote: settings?.invoiceFooterNote ?? null,
         sstRegistered: settings?.sstRegistered ?? false,
       },
     })

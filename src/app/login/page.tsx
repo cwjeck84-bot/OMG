@@ -32,26 +32,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="mt-6 w-full max-w-md rounded border border-line bg-bg1/40 p-5 backdrop-blur-md">
-          <div className="mb-3 text-center text-xs uppercase tracking-[0.3em] text-gold">
-            Demo Logins
-          </div>
-          <ul className="space-y-2 text-sm text-ink-muted">
-            <li className="flex items-baseline justify-between gap-3">
-              <span className="text-platinum">Admin</span>
-              <span className="font-mono text-xs">admin@omg.local / ChangeMe!2026</span>
-            </li>
-            <li className="flex items-baseline justify-between gap-3">
-              <span className="text-platinum">Customer</span>
-              <span className="font-mono text-xs">customer@omg.local / CustTest!2026</span>
-            </li>
-            <li className="flex items-baseline justify-between gap-3">
-              <span className="text-platinum">Delivery</span>
-              <span className="font-mono text-xs">delivery@omg.local / DelTest!2026</span>
-            </li>
-          </ul>
-        </div>
-
         <Link href="/" className="mt-10 text-xs uppercase tracking-[0.3em] text-ink-muted transition-colors hover:text-gold-bright">
           ← Back to home
         </Link>
